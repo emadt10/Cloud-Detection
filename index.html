@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☁️ Cloud Detection & Classification System</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/components.css" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status"></div>
+            <h4 class="mt-3">Processing Image...</h4>
+            <p id="loadingText">Analyzing with Attention U-Net...</p>
+        </div>
+    </div>
+
+    <header class="header-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h1 class="main-header">☁️ Satellite Cloud Detection & Classification</h1>
+                    <p class="sub-header">Advanced cloud detection using Attention U-Net with shadow and haze mitigation</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <h5><i class="fas fa-cog"></i> Model Information</h5>
+            <div class="info-card">
+                <p><strong>Model:</strong> Attention U-Net</p>
+                <p><strong>Classes:</strong> Fill, Clear, Shadow, Thin Cloud, Thick Cloud</p>
+                <p><strong>Input Size:</strong> 256×256 pixels</p>
+                <p><strong>Framework:</strong> TensorFlow/Keras</p>
+            </div>
+            
+            <div class="status-card mt-4">
+                <h6><i class="fas fa-server"></i> Backend Status</h6>
+                <div id="backendStatus" class="status-item">
+                    <i class="fas fa-circle status-loading"></i>
+                    <span>Connecting...</span>
+                </div>
+            </div>
+
+            <div class="class-legend mt-4">
+                <h6><i class="fas fa-palette"></i> Class Colors</h6>
+                <div id="legendContainer">
+                    </div>
+            </div>
+        </div>
+    </aside>
+
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <section class="upload-section">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="upload-card">
+                            <h3><i class="fas fa-upload"></i> Upload Satellite Image</h3>
+                            
+                            <div class="upload-area" id="uploadArea">
+                                <input type="file" id="fileInput" accept="image/png, image/jpeg, image/tiff" hidden>
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <h5>Drag & Drop your satellite image here</h5>
+                                    <p>or click to browse</p>
+                                    <small>Supported formats: PNG, JPG, JPEG, TIFF</small>
+                                </div>
+                            </div>
+
+                            <div class="upload-actions mt-3">
+                                <button class="btn btn-primary" id="uploadBtn">
+                                    <i class="fas fa-folder-open"></i> Choose File
+                                </button>
+                                <button class="btn btn-secondary" id="demoBtn">
+                                    <i class="fas fa-play"></i> Use Demo Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="preview-section" id="previewSection" style="display: none;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="image-card">
+                            <h4><i class="fas fa-image"></i> Original Image</h4>
+                            <div class="image-container">
+                                <img id="originalImage" src="" alt="Original Image" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-card">
+                            <h4><i class="fas fa-info-circle"></i> Image Information</h4>
+                            <div id="imageInfo">
+                                <p><strong>Dimensions:</strong> <span id="imageDimensions">-</span></p>
+                                <p><strong>Size:</strong> <span id="imageSize">-</span></p>
+                                <p><strong>Format:</strong> <span id="imageFormat">-</span></p>
+                            </div>
+                            
+                            <div class="action-buttons mt-4">
+                                <button class="btn btn-success" id="analyzeBtn">
+                                    <i class="fas fa-brain"></i> Analyze Image
+                                </button>
+                                <button class="btn btn-outline-secondary" id="clearBtn">
+                                    <i class="fas fa-trash"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="row">
+                    <div class="col-12">
+                        <h3><i class="fas fa-chart-line"></i> Detection Results</h3>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="result-card">
+                            <h5>Original Image</h5>
+                            <img id="resultOriginal" src="" alt="Original" class="img-fluid">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="result-card">
+                            <h5>Segmentation Result</h5>
+                            <canvas id="segmentationCanvas" class="img-fluid"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="result-card">
+                            <h5>Overlay Visualization</h5>
+                            <canvas id="overlayCanvas" class="img-fluid"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="metric-card cloud-metric">
+                            <div class="metric-icon"><i class="fas fa-cloud"></i></div>
+                            <div class="metric-content">
+                                <h3 id="cloudCoverage">0%</h3><p>Cloud Coverage</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card clear-metric">
+                            <div class="metric-icon"><i class="fas fa-sun"></i></div>
+                            <div class="metric-content">
+                                <h3 id="clearSky">0%</h3><p>Clear Sky</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card shadow-metric">
+                            <div class="metric-icon"><i class="fas fa-eye-slash"></i></div>
+                            <div class="metric-content">
+                                <h3 id="shadowCoverage">0%</h3><p>Shadow Coverage</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card confidence-metric">
+                            <div class="metric-icon"><i class="fas fa-brain"></i></div>
+                            <div class="metric-content">
+                                <h3 id="modelConfidence">0%</h3><p>Model Confidence</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5><i class="fas fa-chart-pie"></i> Class Distribution</h5>
+                            <div id="pieChart"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5><i class="fas fa-tachometer-alt"></i> Cloud Coverage Gauge</h5>
+                            <div id="gaugeChart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="table-card">
+                            <h5><i class="fas fa-table"></i> Detailed Statistics</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped" id="statisticsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Class</th><th>Pixels</th><th>Percentage</th><th>Mean Confidence</th><th>Max Confidence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="statisticsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="weather-card" id="weatherCard">
+                            <div class="weather-content">
+                                <div class="weather-emoji" id="weatherEmoji">☀️</div>
+                                <div class="weather-info">
+                                    <h4 id="weatherCondition">Clear Sky</h4>
+                                    <p><strong>Visibility:</strong> <span id="visibility">Good</span></p>
+                                    <p><strong>Suitable for:</strong> <span id="suitability">Ground observations</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="export-card">
+                            <h5><i class="fas fa-download"></i> Export Results</h5>
+                            <div class="export-buttons">
+                                <button class="btn btn-primary" id="downloadReport"><i class="fas fa-file-alt"></i> Download Report</button>
+                                <button class="btn btn-secondary" id="downloadMask"><i class="fas fa-image"></i> Download Mask</button>
+                                <button class="btn btn-info" id="downloadCSV"><i class="fas fa-file-csv"></i> Download CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p>&copy; 2025-2026 Cloudy Team | Bahria University Karachi Campus</p>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="appToast" class="toast" role="alert">
+            <div class="toast-header">
+                <i id="toastIcon" class="fas fa-check-circle text-success me-2"></i>
+                <strong class="me-auto" id="toastTitle">Success</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody"></div>
+        </div>
+    </div>
+
+    <script src="js/chartUtils.js"></script>
+    <script src="js/imageProcessor.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+.upload-area {
+    border: 2px dashed #d1d8e0;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.upload-area:hover, .upload-area.drag-over {
+    background: #e9ecef;
+    border-color: var(--primary-color);
+}
+.upload-content i {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+.upload-content h5 { color: var(--primary-color); margin-bottom: 0.5rem; }
+.upload-actions { display: flex; gap: 1rem; justify-content: center; }
+
+/* ===== IMAGE & RESULT VISUALS ===== */
+.image-container {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+.image-container img, .result-card img, .result-card canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    background-color: #f0f0f0; /* Placeholder color */
+}
+
+/* ===== METRIC CARDS ===== */
+.metric-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%; /* Ensure same height */
+}
+.metric-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+.cloud-metric .metric-icon { background: linear-gradient(135deg, #74b9ff, #0984e3); }
+.clear-metric .metric-icon { background: linear-gradient(135deg, #fdcb6e, #e17055); }
+.shadow-metric .metric-icon { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+.confidence-metric .metric-icon { background: linear-gradient(135deg, #00b894, #00cec9); }
+
+.metric-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    color: var(--dark-color);
+}
+.metric-content p {
+    margin-bottom: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* ===== WEATHER CARD ===== */
+.weather-card {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+.weather-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    text-align: left;
+}
+.weather-emoji { font-size: 4rem; }
+.weather-info h4 { margin-bottom: 1rem; font-size: 1.8rem; color: white; }
+.weather-info p { margin-bottom: 0.5rem; opacity: 0.9; }
+
+/* ===== BUTTONS ===== */
+.btn {
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+.action-buttons, .export-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* ===== TABLE STYLES ===== */
+.table thead th {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+.table-card .color-box {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+}
+
+/* ===== CHARTS ===== */
+#pieChart, #gaugeChart {
+    min-height: 350px;
+    width: 100%;
+}
+
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast-header .svg-inline--fa {
+    font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+    .metric-card { flex-direction: column; text-align: center; gap: 0.5rem; }
+    .weather-content { flex-direction: column; text-align: center; }
+    .action-buttons, .export-buttons, .upload-actions { justify-content: center; }
+}
